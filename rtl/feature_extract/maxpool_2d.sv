@@ -68,6 +68,10 @@ module maxpool_2d #(
                     r <= r_eff;
                 end
 
+            end  else if (sof) begin
+                // sof on an idle cycle (e.g. the CPU start pulse): re-align
+                r <= '0;
+                c <= '0;
             end
         end
     end
