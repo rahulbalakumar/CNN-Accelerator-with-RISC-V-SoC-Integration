@@ -299,9 +299,12 @@ Cycle 787: re_busy drops back to 0
 ...
 Cycle ~845: Max pool completes downsampling 26x26 -> 13x13 (169 pooled features)
 Cycle ~846: Dense layer (dense_layer.sv) completes final accumulation across all 10 neurons
-Cycle ~847: Argmax comparator (argmax.sv) identifies highest logit (Latency = 1 cycle)
-Cycle ~848: class_valid asserted -> final_class_reg latches class_id -> result_ready asserted!
+Cycle ~847: Argmax (argmax.sv) scans the 10 logits, one comparison per cycle (Latency = 10 cycles)
+Cycle ~857: class_valid asserted -> final_class_reg latches class_id -> result_ready asserted!
 ```
+
+**Measured** in the full-SoC simulation (`tb/system/tb_soc_mnist.sv`): **848 cycles** from the firmware's
+start write to `result_ready`, as counted by the firmware's cycle counter.
 
 ### Theoretical Acceleration Summary:
 * **Total Image Stream Duration:** $784\text{ pixels} + 2\text{ DRAIN cycles} = 786\text{ clock cycles}$.

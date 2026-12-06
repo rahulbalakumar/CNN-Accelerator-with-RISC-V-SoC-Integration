@@ -138,7 +138,7 @@ bottleneck.
 
 ### 3.2 maxpool — 2x2 max pooling
 
-Status: **written, not yet verified.**
+Status: **verified in full-SoC simulation (100/100 logits bit-exact).**
 
 Consumes a 26x26 feature map in raster order, emits 13x13.
 
@@ -186,7 +186,7 @@ input beat.
 
 ### 3.3 dense_layer — Linear(169 -> 10)
 
-Status: **written, not yet verified.**
+Status: **verified in full-SoC simulation (100/100 logits bit-exact).**
 
 For each output neuron j:
 
@@ -257,12 +257,13 @@ with a spike in logic elements means the template broke.
 
 ### 3.4 argmax — pick the winning digit
 
-Status: **written, under review.**
+Status: **verified in full-SoC simulation; closes timing at 50 MHz.**
 
 **Sequential scan: one comparator, one index counter, 10 cycles.**
 
-A combinational scan over ten values chains nine 24-bit comparators in series
-(~25 ns on a Cyclone IV -7) and misses the 20 ns budget. The scan uses one
+A combinational scan over ten values chains nine 32-bit comparators in series
+and misses the 20 ns budget: measured at 43 ns on a Cyclone IV -7 in the full
+SoC, which limited Fmax to 23 MHz. The scan uses one
 comparator (~3 ns) and spends 10 cycles instead — free, after the 676 cycles
 already spent on convolution.
 
@@ -285,7 +286,7 @@ maximum.**
 
 ### 3.5 classifier_top — the head
 
-Status: **written, not yet verified.**
+Status: **verified in full-SoC simulation (100/100 logits bit-exact).**
 
 Holds `dense_layer`, `argmax`, the bus handshake and the result register.
 

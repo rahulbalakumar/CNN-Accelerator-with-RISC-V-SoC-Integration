@@ -58,19 +58,26 @@ tb/system/      Full-SoC test with real MNIST digits
 - **Dataflow and memory (Member 2):** shared dual-port image BRAM, image reader, BRAM line buffers and
   3×3 sliding window (189.9 MHz standalone), each with its own testbench, plus an end-to-end image-path test.
 - **Datapath (Member 1):** 9 parallel unsigned-pixel × int8 MACs, pipelined adder tree, shift/saturate, ReLU,
-  2×2 max pool, dense 169→10 with CPU-loadable weights, argmax.
+  2×2 max pool, dense 169→10 with CPU-loadable weights, sequential argmax (one compare per cycle).
 - **SoC (Member 3):** PicoRV32, address decoder, UART, GPIO, firmware, full Quartus fit.
 - **Model:** hardware-matched training (`padding=0`, 169 inputs) and int8 quantisation with a bit-exact
   integer model (`cnn_fpga/quantize.py`). Test accuracy: FP32 92.42 %, int8 92.40 %.
 - **Full-SoC simulation with real weights and real MNIST digits** (`tb/system/tb_soc_mnist.sv`):
   all 100 logits and 10 digits match the Python integer model bit for bit.
-  Accelerator: 830 cycles per image. The same network in software on the PicoRV32 takes 3,928,305 cycles.
+  Accelerator: 848 cycles per image (argmax is a 10-cycle sequential scan). The same network in
+  software on the PicoRV32 takes 3,928,305 cycles (about 4,600× slower).
+- **Quartus timing (DE2-115, 50 MHz):** met at all corners. Slow 1200 mV 85 °C setup slack +1.32 ns
+  (Fmax 53.6 MHz), worst path inside `dense_layer`. 21,983 LEs (19 %), 29 9-bit multipliers, 63 pins.
+  A single-cycle argmax (nine 32-bit compares in one cycle, 43 ns) had limited Fmax to 23 MHz.
+- **Pins:** assigned from the DE2-115 User Manual. KEY, HEX0–HEX2 and HEX3[1:0] are 2.5 V (JP7 default);
+  CLOCK_50, UART and the remaining HEX segments are 3.3-V LVTTL (JP6 default).
+- **Board:** programmed over the USB-Blaster; PicoRV32 boots the firmware and all eight HEX displays show 0.
 
 ### To do
 
 | Owner | Item |
 |---|---|
-| 3 | Commit the Quartus project (`.qpf`/`.qsf`), add `cnn_soc_top.sdc`, report Fmax and setup slack |
+| 3 | Commit the Quartus project (`.qpf`/`.qsf`) |
 | All | Board run with `sw/send_image.py`: record hit rate, cycle counts and UART time |
 | 3 | Power estimate (PowerPlay) |
 | All | Report, demo, viva |
