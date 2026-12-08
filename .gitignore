@@ -43,3 +43,15 @@ local_test/
 slidingWindowAXIBRAM.*
 **/db/
 **/incremental_db/
+
+# Quartus EDA netlist (regenerated on every compile)
+simulation/
+tb/system/sim_new.txt
+
+# Quartus EDA netlist (regenerated on every compile)
+simulation/
+tb/system/sim_new.txt
+
+# Quartus EDA netlist (regenerated on every compile)
+simulation/
+tb/system/sim_new.txt

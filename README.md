@@ -71,14 +71,25 @@ tb/system/      Full-SoC test with real MNIST digits
   A single-cycle argmax (nine 32-bit compares in one cycle, 43 ns) had limited Fmax to 23 MHz.
 - **Pins:** assigned from the DE2-115 User Manual. KEY, HEX0–HEX2 and HEX3[1:0] are 2.5 V (JP7 default);
   CLOCK_50, UART and the remaining HEX segments are 3.3-V LVTTL (JP6 default).
-- **Board:** programmed over the USB-Blaster; PicoRV32 boots the firmware and all eight HEX displays show 0.
+- **Board run on the DE2-115** (`sw/send_image.py`, all 10,000 MNIST test images over RS-232 at 115200 baud):
+
+  | Measurement | Result |
+  |---|---|
+  | FPGA matches the Python integer model | **10,000 / 10,000** |
+  | Accuracy vs MNIST labels | **92.40 %** (9,240 / 10,000), equal to the int8 model in `quantize.py` |
+  | Accelerator time per image | **848 cycles = 17.0 µs** (identical for every image) |
+  | Same network in software on PicoRV32 | 3,928,320 cycles = 78.6 ms |
+  | Speedup | **4,632×** |
+  | Image transfer over UART | 3,418,523 cycles = 68.4 ms |
+  | End-to-end per image (host clock) | 69.8 ms |
+
+  The UART is the bottleneck: it takes about 4,000× longer to receive an image than to classify it.
+  The accelerator on its own could handle about 59,000 images per second (50 MHz / 848 cycles).
 
 ### To do
 
 | Owner | Item |
 |---|---|
-| 3 | Commit the Quartus project (`.qpf`/`.qsf`) |
-| All | Board run with `sw/send_image.py`: record hit rate, cycle counts and UART time |
 | 3 | Power estimate (PowerPlay) |
 | All | Report, demo, viva |
 
